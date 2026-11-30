@@ -921,6 +921,24 @@ footer{
   margin-top:14px;
 }
 
+#tos .tos-title {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 00;
+    letter-spacing: .04em;
+    margin: 32px 0 16px;
+    color: var(--deep-crimson);
+}
+
+#tos .tos-title:first-child {
+    margin-top: 0;
+}
+
+.tos-refunds {
+    list-style: none;
+    padding-left: 15px;
+    margin-top: 12px;
+}
+
 /* Nagłówki h3 w kartach */
 .card h3{
   font-size:1rem;
