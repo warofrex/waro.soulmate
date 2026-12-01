@@ -63,12 +63,14 @@ if (savedTab && document.getElementById(savedTab)) {
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 
-document.getElementById('gallery').addEventListener('click', (e) => {
-  if (e.target.tagName === 'IMG') {
-    lightboxImg.src = e.target.src;
-    lightboxImg.alt = e.target.alt;
-    lightbox.classList.add('open');
-  }
+document.querySelectorAll('.gallery').forEach(gallery => {
+  gallery.addEventListener('click', (e) => {
+    if (e.target.tagName === 'IMG') {
+      lightboxImg.src = e.target.src;
+      lightboxImg.alt = e.target.alt;
+      lightbox.classList.add('open');
+    }
+  });
 });
 
 lightbox.addEventListener('click', () => {

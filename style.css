@@ -294,10 +294,14 @@ main{
 
 .price-row{
   display:flex;
-  justify-content:space-between;
+  justify-content:flex-start;
   align-items:baseline;
   gap:16px;
   margin:0 0 12px;
+}
+
+.price-value {
+  font-weight: 600;
 }
 
 .price-name{
@@ -893,6 +897,28 @@ footer{
   }
 }
 
+.ref-prices {
+  max-width: 450px;
+  margin: 12px 0;
+}
+
+.ref-prices > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.ref-prices > div > span:last-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ref-included {
+  font-size: .85rem;
+  opacity: .75;
+  margin: 12px 0 16px;
+}
 
 /* ===== ToS — lista ===== */
 .tos-list{
