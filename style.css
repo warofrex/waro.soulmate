@@ -848,7 +848,7 @@ footer{
 
 
 .vgen-banner{
-  background:#b8ff26;
+  background:#b7ff26;
   color:#000000;
 }
 .vgen-banner:hover{
@@ -857,16 +857,16 @@ footer{
 }
 
 .kofi-banner{
-  background:#FF5E5B;
+  background:#ff5e5b;
   color:#ffffff;
 }
 .kofi-banner:hover{
   transform:translateY(-2px);
-  box-shadow:0 10px 28px rgba(255,94,91,.45);
+  box-shadow:0 10px 28px rgba(255, 94, 91, 0.671);
 }
 
 .trello-banner{
-  background:#0079BF;
+  background:#0079bf;
   grid-column: 1 / -1;
   color:#ffffff;
 }
@@ -985,7 +985,7 @@ footer{
 }
 
 /* ===== Kontakt — wizytówka ===== */
-.biz-card{
+.biz-card {
   display:grid;
   grid-template-columns:1fr auto;
   gap:36px;
@@ -995,58 +995,69 @@ footer{
   border-radius:var(--radius);
   box-shadow:0 8px 30px var(--shadow);
   align-items:center;
-  position:relative;
-  overflow:hidden;
 }
 
-.biz-info{
+.biz-info {
   display:flex;
   flex-direction:column;
-  gap:24px;
+  gap:28px;
 }
 
-.biz-block h3{
-  font-size:.78rem;
+.biz-block h3 {
+  font-size:.8rem;
   font-weight:700;
   letter-spacing:.08em;
   text-transform:uppercase;
-  margin:0 0 10px;
-  color:var(--deep-crimson);
-  opacity:.65;
+  margin:0 0 12px;
+  text-align:center;
 }
 
-.biz-links{
+.biz-links {
   display:flex;
-  flex-wrap:wrap;
-  gap:12px 22px;
+  flex-direction:column;
+  gap:8px;
 }
 
-.contact-link{
-  display:inline-flex;
+.contact-link {
+  position:relative;
+  display:flex;
   align-items:center;
-  gap:8px;
-  color:var(--deep-crimson);
+  justify-content:center;
+  min-height:48px;
+  padding:12px 48px;
+  background:var(--deep-crimson);
+  color:#fff;
   text-decoration:none;
   font-weight:600;
-  font-size:clamp(0.9rem, 1.3vw, 1rem);
-  transition:opacity .2s, transform .15s;
-}
-.contact-link:hover{
-  opacity:.7;
-  transform:translateY(-2px);
+  font-size:1rem;
+  border-radius:12px;
+  transition:transform .15s, box-shadow .2s;
 }
 
-.contact-link img{
-  width:22px;
-  height:22px;
+.contact-link img {
+  position:absolute;
+  left:16px;
+  width:24px;
+  height:24px;
   object-fit:contain;
-  flex-shrink:0;
-  display:block;
-   filter:brightness(0) saturate(100%) invert(13%) sepia(85%) saturate(3000%) hue-rotate(350deg) brightness(85%) contrast(95%);
+  filter:brightness(0) invert(1);
+}
+
+.contact-link::after {
+  content:"↗";
+  position:absolute;
+  right:16px;
+  font-size:1.2rem;
+  opacity:.7;
+}
+
+.contact-link:hover {
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(153,30,33,.3);
 }
 
 /* Naklejka po prawej */
-.biz-sticker img{
+.biz-sticker img {
   max-width:220px;
   width:100%;
   height:auto;
@@ -1056,22 +1067,21 @@ footer{
 }
 
 /* Responsywność */
-@media (max-width:700px){
-  .biz-card{
+@media (max-width:700px) {
+  .biz-card {
     grid-template-columns:1fr;
     gap:24px;
     padding:24px 20px;
   }
-  .biz-sticker{
+
+  .biz-sticker {
     order:-1;
     display:flex;
     justify-content:center;
   }
-  .biz-sticker img{
+
+  .biz-sticker img {
     max-width:140px;
-  }
-  .biz-links{
-    gap:10px 16px;
   }
 }
 
