@@ -16,6 +16,8 @@ langToggle.addEventListener('click', () => {
   localStorage.setItem('lang', lang);
 });
 
+
+
 // ===== Motyw =====
 const themeToggle = document.getElementById('theme-toggle');
 root.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
