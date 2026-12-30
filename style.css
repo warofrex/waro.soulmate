@@ -170,6 +170,16 @@ html[lang="en"] .pl{display:none;}
   position:relative;
   z-index:1;
 }
+.hero-subtitle{
+  text-align:right;
+  font-size:clamp(0.3rem, 1.2vw, 1.4rem);
+  font-weight:600;
+  letter-spacing:.02em;
+  margin:0 30px 8px;
+  color:var(--deep-crimson);
+  position:relative;
+  z-index:1;
+}
 
 
 
