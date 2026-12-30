@@ -84,110 +84,169 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') lightbox.classList.remove('open');
 });
 
-// ===== Konfigurator ceny =====
-(function initPriceBuilder() {
-  const slider = document.getElementById('pb-slider');
-  const frame = document.getElementById('pb-frame');
-  const catLabel = document.getElementById('pb-cat');
-  const total = document.getElementById('pb-total');
+// ==== Bsky Posty =====
 
-  const bgLayer = document.getElementById('pb-bg');
-  const shadeDetail = document.getElementById('pb-shadow-detail');
-  const shadeQuick = document.getElementById('pb-shadow-quick');
+const actor = "warosoulmate.bsky.social";
+const limit = 20;
 
-  const toggleBg = document.getElementById('pb-toggle-bg');
-  const togglePaypal = document.getElementById('pb-toggle-paypal');
-  const shadeNone = document.getElementById('pb-shade-none');
-  const shadeQuickBtn = document.getElementById('pb-shade-quick');
-  const shadeDetailBtn = document.getElementById('pb-shade-detail');
+const icons = {
+    reply: `<svg viewBox="0 0 24 24">
+        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+        8.5 8.5 0 0 1-7.6 4.7
+        8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+        a8.4 8.4 0 0 1-.9-3.8
+        8.5 8.5 0 0 1 4.7-7.6
+        8.4 8.4 0 0 1 3.8-.9h.5
+        a8.5 8.5 0 0 1 8 8z"/>
+    </svg>`,
 
-  if (!slider || !frame || !total) return;
+    repost: `<svg viewBox="0 0 24 24">
+        <path d="m17 2 4 4-4 4M3 11V8a2 2 0 0 1 2-2h16
+        M7 22l-4-4 4-4M21 13v3a2 2 0 0 1-2 2H3"/>
+    </svg>`,
 
-  // Stan startowy: tło + szybkie cieniowanie włączone
-  let hasBg = true;
-  let shading = 'quick';
-  let hasPaypal = false;
+    like: `<svg viewBox="0 0 24 24">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7
+        l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21
+        l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+    </svg>`,
 
-  const config = {
-    1: { name: 'Bust',      price: 75,  priceEu: 17, width: 33,  height: 25 },
-    2: { name: 'Half Body', price: 120, priceEu: 27, width: 33,  height: 66 },
-    3: { name: 'Full Body', price: 165, priceEu: 38, width: 100, height: 100 }
-  };
+    link: `<svg viewBox="0 0 24 24">
+        <path d="M13 5h6v6M19 5l-9 9
+        M19 13v6H5V5h6"/>
+    </svg>`
+};
 
-  // Współczynniki dodatków (procent ceny bazowej)
-  const ADD = {
-    bg:     0.15,   // +15% za tło
-    quick:  0.15,   // +15% za szybkie cieniowanie
-    detail: 0.50,   // +50% za szczegółowe cieniowanie
-    paypal: 0.05    // +5% za PayPal
-  };
+function timeAgo(date){
+    const seconds = Math.max(
+        0, (Date.now() - new Date(date)) / 1000
+    );
 
-  function update() {
-    const idx = parseInt(slider.value, 10);
-    const cfg = config[idx];
+    if(seconds < 60) return "now";
+    if(seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+    if(seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+    if(seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
 
-    frame.style.width = cfg.width + '%';
-    frame.style.height = cfg.height + '%';
-    catLabel.textContent = cfg.name;
+    return new Date(date).toLocaleDateString();
+}
 
-    // Bazowa cena
-    let price = cfg.price;
-    let priceEu = cfg.priceEu;
+function element(tag, className, text){
+    const el = document.createElement(tag);
+    el.className = className;
 
-    // Dodatki (zawsze od ceny bazowej)
-    if (hasBg)                { price += cfg.price * ADD.bg;     priceEu += cfg.priceEu * ADD.bg; }
-    if (shading === 'quick')  { price += cfg.price * ADD.quick;  priceEu += cfg.priceEu * ADD.quick; }
-    if (shading === 'detail') { price += cfg.price * ADD.detail; priceEu += cfg.priceEu * ADD.detail; }
+    if(text !== undefined) el.textContent = text;
 
-    // PayPal +5% (od całości, po dodatkach)
-    if (hasPaypal) {
-      price   *= (1 + ADD.paypal);
-      priceEu *= (1 + ADD.paypal);
+    return el;
+}
+
+async function loadBluesky(){
+    const container = document.getElementById("bluesky-feed");
+    const posts = [];
+    let cursor = "";
+
+    try{
+        do{
+            const params = new URLSearchParams({
+                actor,
+                limit:"50",
+                filter:"posts_no_replies",
+                includePins:"false"
+            });
+
+            if(cursor) params.set("cursor", cursor);
+
+            const response = await fetch(
+                `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?${params}`
+            );
+
+            if(!response.ok) throw new Error(response.status);
+
+            const data = await response.json();
+
+            for(const item of data.feed){
+                if(!item.reason && !item.post.record.reply){
+                    posts.push(item.post);
+                }
+            }
+
+            cursor = data.cursor;
+
+        }while(posts.length < limit && cursor);
+
+        container.replaceChildren();
+
+        for(const post of posts.slice(0, limit)){
+            const card = element("article", "bluesky-post");
+
+            const avatar = element("img", "bluesky-avatar");
+            avatar.src = post.author.avatar || "";
+            avatar.alt = "";
+            avatar.loading = "lazy";
+
+            const content = element("div", "bluesky-content");
+            const header = element("div", "bluesky-header");
+
+            header.append(
+                element("span", "bluesky-name",
+                    post.author.displayName || post.author.handle),
+
+                element("span", "bluesky-handle",
+                    "@" + post.author.handle),
+
+                element("span", "bluesky-date",
+                    "· " + timeAgo(post.record.createdAt))
+            );
+
+            const text = element("p", "", post.record.text);
+            const images = element("div", "bluesky-images");
+
+            const media =
+                post.embed?.images ??
+                post.embed?.media?.images ?? [];
+
+            for(const image of media){
+                const img = document.createElement("img");
+
+                img.src = image.thumb;
+                img.alt = image.alt || "";
+                img.loading = "lazy";
+
+                img.onclick = () => window.open(
+                    image.fullsize, "_blank", "noopener"
+                );
+
+                images.appendChild(img);
+            }
+
+            const postId = post.uri.split("/").pop();
+            const url = `https://bsky.app/profile/${post.author.did}/post/${postId}`;
+
+            const actions = element("div", "bluesky-actions");
+
+            actions.innerHTML = `
+                <span>${icons.reply} ${Number(post.replyCount || 0)}</span>
+                <span>${icons.repost} ${Number(post.repostCount || 0)}</span>
+                <span>${icons.like} ${Number(post.likeCount || 0)}</span>
+            `;
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.title = "View on Bluesky";
+            link.setAttribute("aria-label", "View on Bluesky");
+            link.innerHTML = icons.link;
+
+            actions.appendChild(link);
+            content.append(header, text, images, actions);
+            card.append(avatar, content);
+            container.appendChild(card);
+        }
+
+    }catch(error){
+        container.textContent = "Could not load Bluesky posts.";
+        console.error(error);
     }
+}
 
-    // Zaokrąglenie do 5 zł w górę
-    price = Math.ceil(price / 5) * 5;
-    priceEu = Math.ceil(priceEu / 5) * 5;
-
-    total.textContent = price + ' zł / ' + priceEu + ' €';
-  }
-
-  slider.addEventListener('input', update);
-
-  // Tło
-  toggleBg.addEventListener('click', () => {
-    hasBg = !hasBg;
-    toggleBg.dataset.active = hasBg ? 'true' : 'false';
-    bgLayer.classList.toggle('active', hasBg);
-    update();
-  });
-
-  // PayPal
-  togglePaypal.addEventListener('click', () => {
-    hasPaypal = !hasPaypal;
-    togglePaypal.dataset.active = hasPaypal ? 'true' : 'false';
-    update();
-  });
-
-  // Cieniowanie
-  function setShading(mode) {
-    shading = mode;
-    shadeNone.dataset.active = mode === 'none' ? 'true' : 'false';
-    shadeQuickBtn.dataset.active = mode === 'quick' ? 'true' : 'false';
-    shadeDetailBtn.dataset.active = mode === 'detail' ? 'true' : 'false';
-
-    shadeQuick.classList.toggle('active', mode === 'quick');
-    shadeDetail.classList.toggle('active', mode === 'detail');
-    update();
-  }
-
-  shadeNone.addEventListener('click', () => setShading('none'));
-  shadeQuickBtn.addEventListener('click', () => setShading('quick'));
-  shadeDetailBtn.addEventListener('click', () => setShading('detail'));
-
-  // Inicjalizacja — ustaw klasy na warstwach zgodnie ze stanem startowym
-  bgLayer.classList.add('active');
-  shadeQuick.classList.add('active');
-
-  update();
-})();
+loadBluesky();
