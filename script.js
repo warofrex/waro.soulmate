@@ -220,6 +220,11 @@ async function loadBluesky(){
 
             const postId = post.uri.split("/").pop();
             const url = `https://bsky.app/profile/${post.author.did}/post/${postId}`;
+            card.addEventListener("click", (event) => {
+            if (event.target.closest("a")) return;
+
+            window.open(url, "_blank", "noopener,noreferrer");
+            });
 
             const actions = element("div", "bluesky-actions");
 

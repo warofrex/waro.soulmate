@@ -575,6 +575,7 @@ footer{
   font-size:.85rem;
   padding:24px 16px 48px;
   z-index:1;
+  
 }
 
 .footer-deco{
@@ -585,7 +586,7 @@ footer{
   width:auto;
   pointer-events:none;
   user-select:none;
-
+ 
 }
 
 /* Responsywność */
